@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>🇪🇹 Ethiopian Weather · Search</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: #f6f4f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+        }
+
+        /* ---- Ethiopian flag bar (decorative) ---- */
+        .flag-bar {
+            display: flex;
+            height: 5px;
+            width: 100%;
+            max-width: 600px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 2.5rem;
+        }
+        .flag-bar span {
+            flex: 1;
+        }
+        .flag-bar .green {
+            background: #078930;
+        }
+        .flag-bar .yellow {
+            background: #fcdd09;
+        }
+        .flag-bar .red {
+            background: #da121a;
+        }
+
+        /* ---- Main card ---- */
+        .card {
+            background: white;
+            border-radius: 2rem;
+            padding: 2rem 2rem 2.5rem;
+            max-width: 520px;
+            width: 100%;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+            text-align: center;
+            border: 1px solid #f0ede8;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1e1e2a;
+            margin-bottom: 0.2rem;
+        }
+        h1 span {
+            background: linear-gradient(135deg, #078930, #fcdd09, #da121a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .sub {
+            color: #6b6660;
+            font-size: 0.95rem;
+            margin-bottom: 1.8rem;
+        }
+
+        /* ---- Search box ---- */
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+        .search-box input {
+            flex: 1;
+            padding: 0.8rem 1.2rem;
+            border: 2px solid #e0dcd6;
+            border-radius: 100px;
+            font-size: 1rem;
+            outline: none;
+            font-family: inherit;
+            background: #fcfaf8;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .search-box input:focus {
+            border-color: #078930;
+            box-shadow: 0 0 0 3px rgba(7, 137, 48, 0.15);
+        }
+        .search-box input::placeholder {
+            color: #b0aaa3;
+        }
+        .search-box button {
+            background: #078930;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.8rem 1.8rem;
+            border-radius: 100px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            font-family: inherit;
+            white-space: nowrap;
+        }
+        .search-box button:hover {
+            background: #066d26;
+        }
+        .search-box button:active {
+            transform: scale(0.96);
+        }
+
+        /* ---- Weather result ---- */
+        .result {
+            margin-top: 0.5rem;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .result .city-name {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: #1e1e2a;
+        }
+        .result .country {
+            font-size: 0.85rem;
+            color: #8a8580;
+            margin-bottom: 0.2rem;
+        }
+        .result .icon-temp {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin: 0.2rem 0;
+        }
+        .result .icon {
+            font-size: 3.4rem;
+        }
+        .result .temp {
+            font-size: 2.8rem;
+            font-weight: 700;
+        }
+        .result .temp-unit {
+            font-size: 1.2rem;
+            font-weight: 400;
+            color: #8a8580;
+        }
+        .result .condition {
+            font-size: 1rem;
+            color: #5a5550;
+        }
+        .result .extra {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 0.6rem;
+            font-size: 0.85rem;
+            color: #6b6660;
+        }
+        .result .extra span {
+            background: #f0ede8;
+            padding: 0.2rem 0.8rem;
+            border-radius: 100px;
+        }
+
+        .result .error {
+            color: #da121a;
+            font-weight: 500;
+        }
+
+        .result .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e8e4de;
+            border-top-color: #078930;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0.5rem auto;
+        }
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .result .placeholder {
+            color: #b0aaa3;
+            font-size: 0.95rem;
+        }
+
+        /* ---- Footer ---- */
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.7rem;
+            color: #c5bfb8;
+            text-align: center;
+        }
+        .footer a {
+            color: #078930;
+            text-decoration: none;
+        }
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ---- Responsive ---- */
+        @media (max-width: 480px) {
+            .card {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.4rem;
+            }
+            .search-box {
+                flex-direction: column;
+            }
+            .search-box input {
+                border-radius: 100px;
+            }
+            .search-box button {
+                border-radius: 100px;
+                padding: 0.7rem;
+            }
+            .result .icon-temp {
+                gap: 0.4rem;
+            }
+            .result .icon {
+                font-size: 2.6rem;
+            }
+            .result .temp {
+                font-size: 2.2rem;
+            }
+            .result .extra {
+                flex-wrap: wrap;
+                gap: 0.6rem;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Decorative flag -->
+    <div class="flag-bar">
+        <span class="green"></span>
+        <span class="yellow"></span>
+        <span class="red"></span>
+    </div>
+
+    <!-- Main card -->
+    <div class="card">
+        <h1>🇪🇹 <span>Ethiopian</span> Weather</h1>
+        <p class="sub">Search any city to see current conditions</p>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="e.g. Addis Ababa, Gondar…" />
+            <button id="searchBtn">Search</button>
+        </div>
+
+        <div class="result" id="resultContainer">
+            <div class="placeholder">🔍 Enter a city name above</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Data from <a href="https://openweathermap.org" target="_blank">OpenWeatherMap</a>
+        &nbsp;·&nbsp; Made with ❤️
+    </div>
+
+    <script>
+        // ============================================================
+        //  CONFIG
+        // ============================================================
+
+        // 🔑 Get your free API key at https://openweathermap.org/api
+        //    and paste it below. Without a key, mock data is used.
+        const API_KEY = 'YOUR_API_KEY_HERE';
+
+        // ============================================================
+        //  DOM REFS
+        // ============================================================
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const resultContainer = document.getElementById('resultContainer');
+
+        // ============================================================
+        //  HELPERS
+        // ============================================================
+
+        function getWeatherIcon(iconCode) {
+            const map = {
+                '01d': '☀️',
+                '01n': '🌙',
+                '02d': '⛅',
+                '02n': '☁️',
+                '03d': '☁️',
+                '03n': '☁️',
+                '04d': '☁️',
+                '04n': '☁️',
+                '09d': '🌧️',
+                '09n': '🌧️',
+                '10d': '🌦️',
+                '10n': '🌧️',
+                '11d': '⛈️',
+                '11n': '⛈️',
+                '13d': '❄️',
+                '13n': '❄️',
+                '50d': '🌫️',
+                '50n': '🌫️',
+            };
+            return map[iconCode] || '🌤️';
+        }
+
+        function capitalize(str) {
+            return str.replace(/\b\w/g, c => c.toUpperCase());
+        }
+
+        // ============================================================
+        //  MOCK DATA (fallback)
+        // ============================================================
+
+        function generateMock(cityName) {
+            const conditions = ['Clear Sky', 'Sunny', 'Partly Cloudy', 'Cloudy', 'Light Rain', 'Scattered Clouds'];
+            const icons = ['☀️', '☀️', '⛅', '☁️', '🌧️', '🌤️'];
+            const idx = Math.floor(Math.random() * conditions.length);
+            const temp = 18 + Math.round(Math.random() * 14);
+            return {
+                city: cityName,
+                country: 'Ethiopia',
+                temp: temp,
+                condition: conditions[idx],
+                icon: icons[idx],
+                humidity: 40 + Math.round(Math.random() * 40),
+                wind: 2 + Math.round(Math.random() * 8),
+                feelsLike: temp - 2 + Math.round(Math.random() * 4),
+            };
+        }
+
+        // ============================================================
+        //  FETCH WEATHER (real or mock)
+        // ============================================================
+
+        async function fetchWeather(cityName) {
+            // If no API key, return mock immediately
+            if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE') {
+                return generateMock(cityName);
+            }
+
+            try {
+                const url =
+                    `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(cityName)}&units=metric&appid=${API_KEY}`;
+                const resp = await fetch(url);
+                if (!resp.ok) {
+                    const err = await resp.text();
+                    throw new Error(`API error ${resp.status}: ${err}`);
+                }
+                const data = await resp.json();
+
+                return {
+                    city: data.name,
+                    country: data.sys.country,
+                    temp: Math.round(data.main.temp),
+                    feelsLike: Math.round(data.main.feels_like),
+                    humidity: data.main.humidity,
+                    wind: Math.round(data.wind.speed),
+                    condition: capitalize(data.weather[0].description),
+                    icon: getWeatherIcon(data.weather[0].icon),
+                };
+            } catch (err) {
+                console.warn(`Fallback to mock for "${cityName}":`, err);
+                return generateMock(cityName);
+            }
+        }
+
+        // ============================================================
+        //  RENDER
+        // ============================================================
+
+        function renderResult(data, error = null) {
+            if (error) {
+                resultContainer.innerHTML = `
+                    <div class="error">❌ ${error}</div>
+                `;
+                return;
+            }
+
+            if (!data) {
+                resultContainer.innerHTML = `
+                    <div class="placeholder">🔍 Enter a city name above</div>
+                `;
+                return;
+            }
+
+            // Show loading spinner while fetching
+            if (data === 'loading') {
+                resultContainer.innerHTML = `
+                    <div class="spinner"></div>
+                    <div style="margin-top:0.5rem; color:#8a8580;">Fetching weather…</div>
+                `;
+                return;
+            }
+
+            // Display weather data
+            const {
+                city,
+                country,
+                temp,
+                feelsLike,
+                humidity,
+                wind,
+                condition,
+                icon
+            } = data;
+
+            resultContainer.innerHTML = `
+                <div class="city-name">${city}</div>
+                <div class="country">${country}</div>
+                <div class="icon-temp">
+                    <span class="icon">${icon}</span>
+                    <span class="temp">${temp}<span class="temp-unit">°C</span></span>
+                </div>
+                <div class="condition">${condition}</div>
+                <div class="extra">
+                    <span>💧 ${humidity}%</span>
+                    <span>🌬️ ${wind} m/s</span>
+                    <span>🌡️ Feels ${feelsLike}°</span>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        //  SEARCH ACTION
+        // ============================================================
+
+        async function handleSearch() {
+            const query = searchInput.value.trim();
+            if (!query) {
+                renderResult(null);
+                return;
+            }
+
+            // Show loading
+            renderResult('loading');
+
+            try {
+                const data = await fetchWeather(query);
+                if (data) {
+                    renderResult(data);
+                } else {
+                    renderResult(null, `No weather data found for "${query}"`);
+                }
+            } catch (err) {
+                renderResult(null, `Something went wrong: ${err.message}`);
+            }
+        }
+
+        // ============================================================
+        //  EVENT BINDING
+        // ============================================================
+
+        searchBtn.addEventListener('click', handleSearch);
+        searchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') handleSearch();
+        });
+
+        // Optionally search on page load with a default? Not needed.
+
+        // If no API key, log a hint
+        if (!API_KEY || API_KEY === 'YOUR_API_KEY_HERE') {
+            console.log('🌤️ Get a free API key at https://openweathermap.org/api and replace YOUR_API_KEY_HERE for live data.');
+        }
+
+        // Initial placeholder
+        renderResult(null);
+    </script>
+</body>
+</html>
